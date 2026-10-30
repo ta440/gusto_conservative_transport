@@ -37,7 +37,9 @@ moist_bryan_fritsch_defaults = {
     'nlayers': 50,
     'dt': 2.0,
     'tmax': 1002.0,
-    'dumpfreq': 50.
+    'dumpfreq': 50.,
+    'n_outer': 16, 
+    'n_inner': 1,
 }
 
 
@@ -47,7 +49,9 @@ def moist_bryan_fritsch(
         ncolumns=moist_bryan_fritsch_defaults['ncolumns'],
         dt=moist_bryan_fritsch_defaults['dt'],
         tmax=moist_bryan_fritsch_defaults['tmax'],
-        dumpfreq=moist_bryan_fritsch_defaults['dumpfreq']
+        dumpfreq=moist_bryan_fritsch_defaults['dumpfreq'],
+        n_outer=moist_bryan_fritsch_defaults['n_outer'],
+        n_inner=moist_bryan_fritsch_defaults['n_inner']
 ):
 
     # ------------------------------------------------------------------------ #
@@ -109,7 +113,7 @@ def moist_bryan_fritsch(
         transport_type='advective'
         print('Not using conservative transport for the tracers')
     
-    dirname = 'bryan_fritsch_feb18_2026_'+transport_type+'_order_'+str(order)+'dxz'+str(nlayers)
+    dirname = f'bryan_fritsch_{n_outer}x{n_inner}_{transport_type}_order_{order}_dxz_{nlayers}'
     
     output = OutputParameters(
         dirname=dirname, dumpfreq=dumpfreq, dump_vtus=False, dump_nc=True
@@ -181,11 +185,21 @@ def moist_bryan_fritsch(
 
     if conservative_transport:
         mixed_opts = MixedFSOptions(suboptions=suboptions)
-        solver_parameters = conservative_tracer_parameters(V_transport, num_fields=3)
-        transported_fields.append(SSPRK3(domain, ["rho", "water_vapour", "cloud_water"],
-                                         options=mixed_opts,
-                                         rk_formulation=RungeKuttaFormulation.predictor,
-                                         solver_parameters=solver_parameters))
+        linear_parameters = {
+            "mat_type": "aij",
+            "snes_type": "ksponly",
+            "ksp_type": "preonly",
+            "pc_type": "lu",
+            "ksp_error_if_not_converged": None,
+        }
+        transported_fields.append(SequentialConservativeSSPRK3(
+            domain, ["rho", "water_vapour", "cloud_water"],
+            options=mixed_opts,
+            density_index=1,
+            tracer_indices=(3,4),
+            density_solver_parameters=linear_parameters,
+            tracer_solver_parameters=linear_parameters,
+        ))
     else:
         transported_fields.append(SSPRK3(domain, 'rho', options=rho_opts))
         transported_fields.append(SSPRK3(domain, 'water_vapour', options=wv_opts))
@@ -209,7 +223,7 @@ def moist_bryan_fritsch(
     # the linear solver breaking mass conservation
     stepper = SemiImplicitQuasiNewton(
         eqns, io, transported_fields, transport_methods,
-        final_physics_schemes=physics_schemes, num_outer=16, num_inner=1
+        final_physics_schemes=physics_schemes, num_outer=n_outer, num_inner=n_inner
     )
 
     # ------------------------------------------------------------------------ #
@@ -354,6 +368,18 @@ if __name__ == "__main__":
         type=int,
         default=moist_bryan_fritsch_defaults['dumpfreq']
     )
+    parser.add_argument(
+            '--n_outer',
+            help="Number of SIQN outer loops",
+            type=int,
+            default=moist_bryan_fritsch_defaults['n_outer']
+        )
+    parser.add_argument(
+            '--n_inner',
+            help="Number of SIQN inner loops",
+            type=int,
+            default=moist_bryan_fritsch_defaults['n_inner']
+        )
     args, unknown = parser.parse_known_args()
 
     moist_bryan_fritsch(**vars(args))
