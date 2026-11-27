@@ -122,7 +122,8 @@ def moist_bryan_fritsch(
                          TracerDensity('water_vapour', 'rho'),
                          TracerDensity('cloud_water', 'rho'),
                          Sum('water_vapour','cloud_water'),
-                         TracerDensity('water_vapour_plus_cloud_water', 'rho')]
+                         TracerDensity('water_vapour_plus_cloud_water', 'rho'),
+                         CourantNumber()]
     io = IO(domain, output, diagnostic_fields=diagnostic_fields)
 
     # Set up transport schemes

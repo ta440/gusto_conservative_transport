@@ -18,8 +18,14 @@ from tomplot import (
 )
 
 
-no_lim_results_dir = 'mmr_test_no_limiter_sphere_cylinder'
-mmr_results_dir = 'mmr_test_mmr_limiter_sphere_cylinder_jul14'
+#no_lim_results_dir = 'mmr_test_no_limiter_sphere_cylinder'
+#mmr_results_dir = 'mmr_test_mmr_limiter_sphere_monotonic_cylinder_no_clip2'
+
+#no_lim_results_dir = 'mmr_test_no_limiter_sphere_monotonic_cylinder_ncells_48'
+#mmr_results_dir = 'mmr_test_mmr_limiter_sphere_monotonic_cylinder_union_bound_ncells_48'
+
+no_lim_results_dir = 'mmr_test_no_limiter_sphere_monotonic_cylinder_ncells_48_q15'
+mmr_results_dir = 'mmr_test_mmr_limiter_sphere_monotonic_cylinder_ncells_48_q15'
 
 ext_name = ''
 
@@ -36,7 +42,9 @@ mmr_lim_file = Dataset(mmr_lim_file_name, 'r')
 t_idxs = [0,-1,-1]
 title_names = ['Initial field', 'No limiter', 'MMR limiter']
 
-colour_scheme = 'PiYG'
+#colour_scheme = 'PiYG'
+colour_scheme = 'viridis'
+
 contour_method = 'tricontour'  
 
 domain_limit = {'X' : (-180, 180), 'Y' : (-90, 90)}
@@ -67,16 +75,23 @@ for i, (ax_entry, t_idx, title_name) in enumerate(zip(axarray, t_idxs, title_nam
     coords_X, coords_Y = extract_gusto_coords(no_lim_file, field_name)
     field_data, coords_X, coords_Y = reshape_gusto_data(data, coords_X, coords_Y)
 
+    print(np.min(field_data))
+    print(np.max(field_data))
+
 
     #contours = tomplot_contours(field_data)
-    contours = np.linspace(0.0,1.2,7)
+    contours = np.linspace(-1e-14,1.000001,6)
     cbar_ticks = contours
 
     print(contours)
 
     cmap, lines = tomplot_cmap(contours, colour_scheme, extend_cmap='min')
-    cmap.set_under('yellow')
-    cmap.set_over('blue')
+    #cmap.set_under('yellow')
+    #cmap.set_over('blue')
+    #cmap.set_under('black')
+    #cmap.set_over('white')
+    cmap.set_under('white')
+    cmap.set_over('red')
 
     # Plot data ----------------------------------------------------------------
     cf, _ = plot_contoured_field(
@@ -102,8 +117,8 @@ for i, (ax_entry, t_idx, title_name) in enumerate(zip(axarray, t_idxs, title_nam
 add_colorbar_fig(fig, cf, r"$m$ (kg kg$^{-1}$)", location='bottom', cbar_ticks=cbar_ticks, cbar_format='.1f', 
                  cbar_padding=0.15, cbar_thickness=0.02)
 
-savename = f'{figure_stem}mmr_sphere_mosiac_compare_{field_name}.jpg'
-plt.savefig(savename, bbox_inches='tight')
+savename = f'{figure_stem}mmr_sphere_mosiac_compare_{field_name}.png'
+plt.savefig(savename, dpi=500, bbox_inches='tight')
 print(f'saved figure to {savename}')
 
 plt.close()

@@ -110,6 +110,10 @@ def NL_sphere(
 
     dirname = 'NL_sphere_'+transport_type+'_order_'+str(order)+'_'+configuration+'_ncells_'+str(ncells_per_edge)
 
+    quad_degree = 15
+    if quad_degree is not None:
+        dirname += f'_q{quad_degree}'
+
     # I/O
     output = OutputParameters(
         dirname=dirname, dumpfreq=dumpfreq, dump_nc=True, dump_vtus=False
@@ -248,6 +252,14 @@ def NL_sphere(
     # ------------------------------------------------------------------------ #
     # Run
     # ------------------------------------------------------------------------ #
+
+    if quad_degree is not None:
+        # One Gauss rule for all volume integrals compiled from here on
+        # (density and tracer density transport, diagnostics). Facet integrals
+        # keep their explicit degree. Initial conditions are unaffected.
+        from firedrake import parameters as fd_parameters
+        fd_parameters["form_compiler"]["quadrature_degree"] = quad_degree
+        print('Fixed volume quadrature degree:', quad_degree)
 
     stepper.run(t=0, tmax=tmax)
 

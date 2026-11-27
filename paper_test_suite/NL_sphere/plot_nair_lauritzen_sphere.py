@@ -18,14 +18,17 @@ from tomplot import (
 # Whether to plot 'divergent' or 'non_divergent' case
 # Only the directory is changed dependent on the test
 test = 'non_divergent'
-prog = 'm_X'
+prog = 'rho_d'
+scheme = 'advective'
+#scheme = 'conservative'
 # ---------------------------------------------------------------------------- #
 # Directory for results and plots
 # ---------------------------------------------------------------------------- #
 # When copying this example these paths need editing, which will usually involve
 # removing the abspath part to set directory paths relative to this file
-results_file_name = f'{abspath(dirname(__file__))}/results/NL_sphere_conservative_order_1_convergence_ncells_16/field_output.nc'
-plot_stem = f'{abspath(dirname(__file__))}/figures/NL_sphere_visual_{prog}'
+results_file_name = f'{abspath(dirname(__file__))}/results/NL_sphere_{scheme}_order_1_convergence_ncells_48/field_output.nc'
+
+plot_stem = f'{abspath(dirname(__file__))}/figures/NL_sphere_visual_{scheme}_{prog}'
 
 # ---------------------------------------------------------------------------- #
 # Plot details

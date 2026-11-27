@@ -15,15 +15,20 @@ from tomplot import (
 )
 
 order = 1
+#order = 0
 
-test1 = f'bryan_fritsch_linear_mX0_16x1_advective_order_{order}dxz50'
-test2 = f'bryan_fritsch_linear_mX0_16x1_conservative_order_{order}dxz50'
+SIQN_config = '16x1'
+#SIQN_config = '2x2'
 
-# If need to reference to another version:
-results_dir = '/data/home/ta440/firedrake_pip_29_1_26/gusto/gusto_conservative_transport/paper_test_suite/bryan_fritsch/'
+# Results from old directroy
+#test1 = f'bryan_fritsch_linear_mX0_16x1_advective_order_{order}dxz50'
+#test2 = f'bryan_fritsch_linear_mX0_16x1_conservative_order_{order}dxz50'
+#results_dir = '/data/home/ta440/firedrake_pip_29_1_26/gusto/gusto_conservative_transport/paper_test_suite/bryan_fritsch/'
 
-# This version of firedrake:
-#results_dir = f'{abspath(dirname(__file__))}/'
+# Results from this directory
+results_dir = f'{abspath(dirname(__file__))}/'
+test1 = f'bryan_fritsch_{SIQN_config}_advective_order_{order}_dxz_50'
+test2 = f'bryan_fritsch_{SIQN_config}_conservative_order_{order}_dxz_50'
 
 results_file_name1 = f'{results_dir}results/{test1}/field_output.nc'
 results_file_name2 = f'{results_dir}results/{test2}/field_output.nc'
@@ -44,19 +49,21 @@ cbars = [False, True]
 # ---------------------------------------------------------------------------- #
 # General options
 # ---------------------------------------------------------------------------- #
+remove_contour = None
 if field == 'theta':
     contours = np.linspace(290,330,21)
 elif field == 'rho':
     contours = np.linspace(0.4,1.2,21)
 elif field == 'Theta_e':
     #contours = np.linspace(317.0, 326.0, 9)
-    contours = np.linspace(318.0, 326.0, 8)
+    #contours = np.linspace(318.0, 326.0, 8)
+    contours = np.linspace(319.0, 326.0, 8)
+    remove_contour = 320.0
 elif field == 'cloud_water':
     contours = np.linspace(0.01,0.02,21)
 elif field == 'water_vapour':
     contours = np.linspace(0.0,0.01,21)
-remove_contour = None#320.0
-colour_scheme = 'RdBu_r'
+colour_scheme = 'Reds'
 field_label = r'$\theta_e$ (K)'
 contour_method = 'tricontour'
 xlims = [0., 10.]
@@ -96,7 +103,7 @@ for i, (ax, time_idx, field_name, cbar) in \
     )
 
     if cbar:
-        cbar_vals = np.linspace(contours[0], contours[-1], 3)
+        cbar_vals = [319, 320, 322, 324, 326]
         add_colorbar_fig(
             fig, cf, field_label, ax_idxs=[i], location='right',
             cbar_ticks=cbar_vals, cbar_format='.0f'
@@ -125,7 +132,7 @@ for i, (ax, time_idx, field_name, cbar) in \
 
 # Save figure ------------------------------------------------------------------
 
-plot_name= f'{plot_dir}/bubble_comp_order'+str(order)+'_t'+str(time)+'s_'+field+'.png'
+plot_name= f'{plot_dir}/bubble_comp_order_{order}_{SIQN_config}_t{time}_s_{field}.png'
 fig.subplots_adjust(wspace=0.15)
 print(f'Saving figure to {plot_name}')
 fig.savefig(plot_name, dpi=500, bbox_inches='tight')

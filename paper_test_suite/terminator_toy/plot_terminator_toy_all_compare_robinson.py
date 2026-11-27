@@ -44,11 +44,12 @@ ncells_per_edge = 24
 #extra_name = ''
 
 # From this directory:
-adv_extra_name = 'dg1_lim_'
-con_extra_name = 'feb3_'
-adv_file_name = f'{abspath(dirname(__file__))}/results/terminator_toy_{adv_extra_name}advective_ncells_{ncells_per_edge}/field_output.nc'
-con_file_name = f'{abspath(dirname(__file__))}/results/terminator_toy_{con_extra_name}conservative_ncells_{ncells_per_edge}/field_output.nc'
-extra_name = '_feb3'
+adv_extra_name = ''
+con_extra_name = ''
+adv_file_name = f'{abspath(dirname(__file__))}/results/terminator_toy_{adv_extra_name}advective_no_rho_lim_ncells_{ncells_per_edge}/field_output.nc'
+#con_file_name = f'{abspath(dirname(__file__))}/results/terminator_toy_{con_extra_name}conservative_ncells_{ncells_per_edge}/field_output.nc'
+con_file_name = f'{abspath(dirname(__file__))}/results/terminator_toy_{con_extra_name}conservative_monotonic_union_bound_ncells_{ncells_per_edge}/field_output.nc'
+extra_name = ''
 
 # ---------------------------------------------------------------------------- #
 # Directory for results and plots
@@ -170,6 +171,7 @@ for i, (time_idx, field_name, cbar, scheme) in \
         colour_scheme = X_colour_scheme
         field_label = X_field_label
         cmap, lines = tomplot_cmap(contours, colour_scheme, remove_contour=None, extend_cmap=False)
+        lines = lines[1:] 
         cbar_labelpad = -80
         data_format = '.2e'
 
@@ -181,6 +183,7 @@ for i, (time_idx, field_name, cbar, scheme) in \
         colour_scheme = X2_colour_scheme
         field_label = X2_field_label
         cmap, lines = tomplot_cmap(contours, colour_scheme, remove_contour=None, extend_cmap=False)
+        lines = lines[1:] 
         cbar_labelpad = -80
         data_format = '.2e'
 
@@ -189,7 +192,7 @@ for i, (time_idx, field_name, cbar, scheme) in \
         contours = XT_contours
         colour_scheme = XT_colour_scheme
         field_label = XT_field_label
-        cmap, lines = tomplot_cmap(contours, colour_scheme, remove_contour=None, extend_cmap=False)
+        cmap, lines = tomplot_cmap(contours, colour_scheme, remove_contour='middle', extend_cmap=False)
         cbar_labelpad = -80
         data_format = '.2e'
 
@@ -203,13 +206,13 @@ for i, (time_idx, field_name, cbar, scheme) in \
     all_cf.append(cf)
 
     if i == 0:
-        title = 'Initial condition \n '
+        title = 'Initial condition\n'
     elif i == 1:
-        title = f'Advective scheme, t = {time:.1f} days \n '
+        title = f'Advective scheme, t = {time:.1f} days\n'
     elif i == 2:
-        title = f'Conservative scheme, t = {time:.1f} days \n '
+        title = f'Conservative scheme, t = {time:.1f} days\n'
     else:
-        title = ' '
+        title = None
     tomplot_field_title(
         ax, title, minmax=True, minmax_format=data_format,
         field_data=field_data
@@ -228,14 +231,24 @@ for i, (time_idx, field_name, cbar, scheme) in \
     #    ax.set_xticks(xlims)
     #    ax.set_xticklabels(xlims)
 
-    gl = ax.gridlines(crs=ccrs.PlateCarree(), draw_labels=True,
-                  linewidth=1, color='black', alpha=0.5, linestyle='-')
-    gl.top_labels = False
-    gl.left_labels = False
-    gl.xlocator = mticker.FixedLocator([-180, -90, 0, 90, 180])
-    gl.ylocator = LatitudeLocator()
-    gl.xformatter = LongitudeFormatter()
-    gl.yformatter = LatitudeFormatter()
+    #gl = ax.gridlines(crs=ccrs.PlateCarree(), draw_labels=True,
+    #              linewidth=1, color='black', alpha=0.5, linestyle='-')
+    #gl.top_labels = False
+    #gl.left_labels = False
+    #gl.xlocator = mticker.FixedLocator([-180, -90, 0, 90, 180])
+    #gl.ylocator = LatitudeLocator()
+    #gl.xformatter = LongitudeFormatter()
+    #gl.yformatter = LatitudeFormatter()
+
+    gl = ax.gridlines(
+        crs=ccrs.PlateCarree(),
+        draw_labels=False,
+        linewidth=1,
+        color='black',
+        alpha=0.5,
+        linestyle='-',
+    )
+
 
 for i, (cbar, field_name) in enumerate(zip(cbars, field_names)):
 
@@ -264,5 +277,25 @@ for i, (cbar, field_name) in enumerate(zip(cbars, field_names)):
 fig.subplots_adjust(wspace=0.25)
 plot_name = f'{plot_stem}.png'
 print(f'Saving figure to {plot_name}')
-fig.savefig(plot_name, bbox_inches='tight')
+
+# After adding plots and colorbars
+#fig.subplots_adjust(
+#    left=0.04,
+#    right=0.94,
+#    bottom=0.04,
+#    top=0.96,
+ #   wspace=0.25,
+#    hspace=0.35,
+#)
+
+#fig.canvas.draw()
+
+
+
+for j, axis in enumerate(fig.axes):
+    if hasattr(axis, 'get_title'):
+        print(j, type(axis).__name__, repr(axis.get_title()))
+
+fig.savefig(plot_name, dpi=200, bbox_inches='tight')
+
 plt.close()

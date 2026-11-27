@@ -154,8 +154,9 @@ else:
         xlabel = r"ln($\Delta x$) (ln(km))"
     else:
         xlabel = r"ln($\Delta x$) (ln(km))"
-    ylabel = r"ln($||m(T_{end}) - m(0)||_2/||m(0)||_2$)"
+    #ylabel = r"ln($||m(T_{end}) - m(0)||_2/||m(0)||_2$)"
     #ylabel = r"ln(Final Mixing Ratio L2 error)"
+    ylabel = r"ln($L_2$ error)"
     gradient_in_label = True
     labels = ['advective: ', 'conservative: ']
 

@@ -111,7 +111,7 @@ def terminator_toy(
 
     if conservative_transport:
         #transport_type='conservative'
-        transport_type='conservative_monotonic_no_prelim'
+        transport_type='conservative_monotonic_union_bound'
     else:
         transport_type='advective'
 
@@ -203,7 +203,6 @@ def terminator_toy(
         # Use DG1 limiters with the advective scheme
         limiter_space = domain.spaces('DG')
         sublimiters = {
-        'rho_d': DG1Limiter(limiter_space),
         'X_tracer': DG1Limiter(limiter_space),
         'X2_tracer': DG1Limiter(limiter_space)
         }

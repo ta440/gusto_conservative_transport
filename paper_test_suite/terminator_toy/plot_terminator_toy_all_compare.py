@@ -19,7 +19,7 @@ from tomplot import (
 ncells_per_edge = 24
 
 # Solution with dg1 limiter for advective
-adv_extra_name = 'dg1_lim_'
+adv_extra_name = ''
 con_extra_name = ''
 
 # ---------------------------------------------------------------------------- #
@@ -32,7 +32,8 @@ con_extra_name = ''
 
 # Results from the current clone
 adv_file_name = f'{abspath(dirname(__file__))}/results/terminator_toy_{adv_extra_name}advective_ncells_{ncells_per_edge}/field_output.nc'
-con_file_name = f'{abspath(dirname(__file__))}/results/terminator_toy_{con_extra_name}conservative_ncells_{ncells_per_edge}/field_output.nc'
+#con_file_name = f'{abspath(dirname(__file__))}/results/terminator_toy_{con_extra_name}conservative_ncells_{ncells_per_edge}/field_output.nc'
+con_file_name = f'{abspath(dirname(__file__))}/results/terminator_toy_{con_extra_name}conservative_ncells_{ncells_per_edge}test1/field_output.nc'
 plot_stem = f'{abspath(dirname(__file__))}/figures/terminator_toy_all_compare_ncells_{ncells_per_edge}'
 #plot_stem = f'{abspath(dirname(__file__))}/figures/terminator_toy_all_ref_backward_interpolate_{scheme}_ncells_{ncells_per_edge}'
 

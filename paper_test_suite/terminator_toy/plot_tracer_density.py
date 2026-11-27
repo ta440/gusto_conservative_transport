@@ -28,9 +28,9 @@ quantity = 'tracer_density'
 #con_extra_name = 'no_phys_'
 #save_name = 'no_phys_'
 
-adv_extra_name = 'dg1_lim_'
-con_extra_name = 'feb3_'
-save_name = 'feb3_'
+adv_extra_name = ''
+con_extra_name = ''
+save_name = ''
 
 # ---------------------------------------------------------------------------- #
 # Directory for results and plots
@@ -39,7 +39,7 @@ plot_dir = f'{abspath(dirname(__file__))}/figures'
 plot_name = f'{plot_dir}/terminator_toy_{save_name}{quantity}_over_time_ncells_{ncells_per_edge}.png'
 
 # Advective result:
-adv_dirname = f'terminator_toy_{adv_extra_name}advective_ncells_{ncells_per_edge}'
+adv_dirname = f'terminator_toy_{adv_extra_name}advective_no_rho_lim_ncells_{ncells_per_edge}'
 nc = Dataset(f'results/{adv_dirname}/diagnostics.nc')
 
 times = np.asarray(nc['time'])
@@ -68,7 +68,8 @@ print('End X2 for advective scheme', X2_adv_diff[-1]/X2_adv[0])
 
 # Conservative result:
 # NEED TO CHANGE BACK TO CONERSVATIVE!!
-con_dirname = f'terminator_toy_{con_extra_name}conservative_ncells_{ncells_per_edge}'
+#con_dirname = f'terminator_toy_{con_extra_name}conservative_ncells_{ncells_per_edge}'
+con_dirname = f'terminator_toy_{con_extra_name}conservative_monotonic_union_bound_ncells_{ncells_per_edge}'
 nc = Dataset(f'results/{con_dirname}/diagnostics.nc')
 
 # Conservative
@@ -121,18 +122,20 @@ ax.semilogy(time_days, Td_con_diff, label='conservative', c='b')
 #ax.semilogy(time_days, Td_adv_X2_diff, label='advective X2',linestyle='dotted')
 #ax.semilogy(time_days, Td_con_X2_diff, label='tracer conservative X2',linestyle='dotted')
 ax.set_xlabel('Time (days)', size=16)
-ax.set_ylabel('Relative change in tracer density', size=16)
+#ax.set_ylabel('Relative change in tracer density', size=16)
+#ax.set_ylabel(r"$|M(t) - M(0)|/M(0)$", size=16)
+ax.set_ylabel(r"$\Delta M$", size=16)
 plt.gca().ticklabel_format(axis='x',useMathText=True)
-plt.legend(loc='lower center', prop={'size': 16}, bbox_to_anchor=(0.5, -0.4))
+plt.legend(loc='lower center', prop={'size': 16}, bbox_to_anchor=(0.7, 0.07), framealpha=1)
 ax.set_xlim([0,12])
-ax.set_ylim([1e-16,1e-6])
+ax.set_ylim([1e-16,1e-5])
 plt.grid()
 
 
 plot_name = f'{plot_dir}/terminator_toy_{save_name}Td_over_time_ncells_{ncells_per_edge}.png'
 
 print(f'Saving figure to {plot_name}')
-plt.savefig(plot_name, bbox_inches='tight')
+plt.savefig(plot_name, dpi = 500, bbox_inches='tight')
 plt.close()
 
 # Bonus, plot the minimum value of the mixing ratios:

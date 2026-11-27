@@ -142,7 +142,8 @@ else:
     log_by='data'
     log_base='e'
     #ylabel = r"ln(Final Mixing Ratio L2 error)"
-    ylabel = r"ln($||m(T_{end}) - m(0)||_2/||m(0)||_2$)"
+    #ylabel = r"ln($||m(T_{end}) - m(0)||_2/||m(0)||_2$)"
+    ylabel = r"ln($L_2$ error)"
     xlabel = r"ln$(\Delta x)$ (ln(m))"
     gradient_in_label = True
     labels = ['advective: ', 'conservative: ']
